@@ -178,6 +178,7 @@
   .empty-state{ text-align:center; padding: 40px 20px; color: var(--muted); }
   .empty-state .big{ font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; color: var(--text); display:block; margin-bottom: 6px; }
 
+  #db-status.error{ color: var(--danger); }
   footer{ text-align:center; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; margin-top: 8px; }
 
   @media (max-width: 640px){
@@ -241,7 +242,7 @@
     <section aria-labelledby="add-heading-collection">
       <span class="eyebrow">Añadir</span>
       <h2 id="add-heading-collection">Nuevo CD</h2>
-      <p class="section-sub">Rellena la ficha y se guardará en tu navegador.</p>
+      <p class="section-sub">Rellena la ficha y se guardará en la nube (Firebase).</p>
 
       <form class="add-form" id="form-collection">
         <div class="field">
@@ -335,10 +336,41 @@
     </section>
   </div>
 
-  <footer>Guardado localmente en este navegador · nada se envía a ningún servidor</footer>
+  <footer><span id="db-status">Conectando con Firebase…</span></footer>
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+  getDatabase, ref, set, remove, update, onValue, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+// =====================================================================
+//  CONFIGURACIÓN DE FIREBASE  ·  pega aquí los datos de tu proyecto
+//  (Consola de Firebase → Configuración del proyecto → Tus apps → Web)
+// =====================================================================
+const firebaseConfig = {
+  apiKey: "AIzaSyA2de0d9TO2Gen6zhSDUief8dDPh8WIHxY",
+  authDomain: "lista-cds.firebaseapp.com",
+  databaseURL: "https://lista-cds-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "lista-cds",
+  storageBucket: "lista-cds.firebasestorage.app",
+  messagingSenderId: "556530958348",
+  appId: "1:556530958348:web:0e6ba68d6bd2816664ae29"
+};
+
+const statusEl = document.getElementById('db-status');
+function setStatus(msg, isError){
+  statusEl.textContent = msg;
+  statusEl.classList.toggle('error', !!isError);
+}
+
+const configured = !firebaseConfig.apiKey.startsWith('TU_');
+const db = configured ? getDatabase(initializeApp(firebaseConfig)) : null;
+if(!configured){
+  setStatus('Falta configurar Firebase: edita firebaseConfig en index.html', true);
+}
+
 (function(){
 
   // ---------- TABS ----------
@@ -378,10 +410,10 @@
   // ---------- FACTORY: crea un gestor de colección (colección o deseados) ----------
   function createManager(config){
     const {
-      storageKey, formId, titleInputId, artistInputId, genreInputId, formMsgId,
+      collectionName, formId, titleInputId, artistInputId, genreInputId, formMsgId,
       filterTitleId, filterArtistId, filterGenreId, clearFiltersId,
       listId, countId, genreDatalistId, exportBtnId,
-      unitLabel, pdfTitle, pdfFileName, onMove
+      unitLabel, pdfTitle, pdfFileName, moveTo
     } = config;
 
     const form = document.getElementById(formId);
@@ -400,18 +432,34 @@
     const genreDatalist = document.getElementById(genreDatalistId);
     const exportBtn = document.getElementById(exportBtnId);
 
-    function load(){
-      try{
-        const raw = localStorage.getItem(storageKey);
-        return raw ? JSON.parse(raw) : [];
-      }catch(e){ console.error('No se pudo leer los datos guardados:', e); return []; }
-    }
-    function save(){
-      try{ localStorage.setItem(storageKey, JSON.stringify(records)); }
-      catch(e){ console.error('No se pudo guardar:', e); }
+    let records = [];
+    let loaded = false;
+
+    function showError(err){
+      console.error(err);
+      setStatus('Error con Firebase: ' + (err.code || err.message), true);
     }
 
-    let records = load();
+    // Sube una sola vez los datos antiguos de localStorage (ids idempotentes: no duplica)
+    async function migrateLocal(){
+      const flag = collectionName + '-migrated';
+      const legacyKey = collectionName === 'cds' ? 'cd-collection-v1' : 'cd-wishlist-v1';
+      try{
+        if(localStorage.getItem(flag)) return;
+        const raw = localStorage.getItem(legacyKey);
+        const legacy = raw ? JSON.parse(raw) : [];
+        if(legacy.length){
+          const updates = {};
+          legacy.forEach(r => {
+            updates[collectionName + '/' + r.id] = {
+              title: r.title, artist: r.artist, genre: r.genre || '', createdAt: serverTimestamp()
+            };
+          });
+          await update(ref(db), updates);
+        }
+        localStorage.setItem(flag, '1');
+      }catch(e){ showError(e); }
+    }
 
     function updateGenreSuggestions(){
       const genres = [...new Set(records.map(r => r.genre).filter(Boolean))].sort();
@@ -430,6 +478,12 @@
     }
 
     function render(){
+      if(!loaded){
+        countLabel.textContent = 'Cargando…';
+        exportBtn.disabled = true;
+        listEl.innerHTML = '<div class="empty-state"><span class="big">Cargando…</span></div>';
+        return;
+      }
       const filtered = getFiltered();
 
       countLabel.textContent = records.length === 1
@@ -470,7 +524,7 @@
               <div class="artist">${escapeHtml(r.artist)}</div>
             </div>
             ${r.genre ? `<span class="genre-tag">${escapeHtml(r.genre)}</span>` : ''}
-            ${onMove ? `<button class="buy-btn" data-id="${r.id}" title="Pasar a Mi colección" aria-label="Marcar ${escapeHtml(r.title)} como comprado">✓ Comprado</button>` : ''}
+            ${moveTo ? `<button class="buy-btn" data-id="${r.id}" title="Pasar a Mi colección" aria-label="Marcar ${escapeHtml(r.title)} como comprado">✓ Comprado</button>` : ''}
             <button class="delete-btn" data-id="${r.id}" title="Eliminar" aria-label="Eliminar ${escapeHtml(r.title)}">✕</button>
           </div>`;
         }).join('');
@@ -488,32 +542,31 @@
       }
       formMsg.textContent = '';
 
-      records.push({ id: uid(), title, artist, genre });
-      save();
-      updateGenreSuggestions();
-      render();
+      if(!db){ formMsg.textContent = 'Firebase no está configurado.'; return; }
+
+      set(ref(db, collectionName + '/' + uid()), { title, artist, genre, createdAt: serverTimestamp() })
+        .catch(showError);
       form.reset();
       fTitle.focus();
     });
 
     listEl.addEventListener('click', function(e){
       const buyBtn = e.target.closest('.buy-btn');
-      if(buyBtn && onMove){
+      if(!db) return;
+      if(buyBtn && moveTo){
         const rec = records.find(r => r.id === buyBtn.dataset.id);
         if(!rec) return;
-        onMove({ id: uid(), title: rec.title, artist: rec.artist, genre: rec.genre });
-        records = records.filter(r => r.id !== rec.id);
-        save();
-        updateGenreSuggestions();
-        render();
+        update(ref(db), {
+          [moveTo + '/' + uid()]: {
+            title: rec.title, artist: rec.artist, genre: rec.genre || '', createdAt: serverTimestamp()
+          },
+          [collectionName + '/' + rec.id]: null
+        }).catch(showError);
         return;
       }
       const btn = e.target.closest('.delete-btn');
       if(!btn) return;
-      records = records.filter(r => r.id !== btn.dataset.id);
-      save();
-      updateGenreSuggestions();
-      render();
+      remove(ref(db, collectionName + '/' + btn.dataset.id)).catch(showError);
     });
 
     [filterTitle, filterArtist, filterGenre].forEach(input => input.addEventListener('input', render));
@@ -531,17 +584,22 @@
       exportToPdf(data, pdfTitle, pdfFileName);
     });
 
-    updateGenreSuggestions();
     render();
 
-    return {
-      addRecord(rec){
-        records.push(rec);
-        save();
+    if(db){
+      onValue(ref(db, collectionName), snap => {
+        const val = snap.val() || {};
+        records = Object.entries(val).map(([id, x]) => (
+          { id, title: x.title || '', artist: x.artist || '', genre: x.genre || '' }
+        ));
+        const first = !loaded;
+        loaded = true;
         updateGenreSuggestions();
         render();
-      }
-    };
+        setStatus('Guardado en la nube · Firebase Realtime Database');
+        if(first) migrateLocal();
+      }, showError);
+    }
   }
 
   // ---------- EXPORTAR A PDF ----------
@@ -573,8 +631,8 @@
   }
 
   // ---------- INSTANCIAS ----------
-  const collectionManager = createManager({
-    storageKey: 'cd-collection-v1',
+  createManager({
+    collectionName: 'cds',
     formId: 'form-collection',
     titleInputId: 'collection-title',
     artistInputId: 'collection-artist',
@@ -599,7 +657,7 @@
   });
 
   createManager({
-    storageKey: 'cd-wishlist-v1',
+    collectionName: 'wishlist',
     formId: 'form-wishlist',
     titleInputId: 'wishlist-title',
     artistInputId: 'wishlist-artist',
@@ -621,7 +679,7 @@
     },
     pdfTitle: 'Discos deseados',
     pdfFileName: 'discos-deseados.pdf',
-    onMove: rec => collectionManager.addRecord(rec)
+    moveTo: 'cds'
   });
 
 })();
