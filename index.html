@@ -11,212 +11,182 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
   :root{
-    --bg: #121014;
-    --surface: #1b1820;
-    --surface-raised: #221e28;
-    --amber: #e3a335;
-    --amber-dim: #a9792a;
-    --teal: #4b8b8d;
-    --text: #f2ede4;
-    --muted: #948d9e;
-    --line: #322c38;
-    --danger: #c1594a;
-    --radius: 10px;
+    --bg:#121014; --surface:#1b1820; --surface-raised:#221e28; --amber:#e3a335; --amber-dim:#a9792a;
+    --teal:#4b8b8d; --text:#f2ede4; --muted:#9a93a5; --line:#322c38; --danger:#d4685a; --radius:14px;
   }
-
-  *{ box-sizing: border-box; }
-  html{ scroll-behavior: smooth; }
-
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
   body{
-    margin:0;
-    background: var(--bg);
+    margin:0; color:var(--text); font-family:'IBM Plex Sans',sans-serif; line-height:1.5; min-height:100vh; background-color:var(--bg);
     background-image:
-      radial-gradient(circle at 12% 8%, rgba(227,163,53,0.06), transparent 40%),
-      radial-gradient(circle at 88% 92%, rgba(75,139,141,0.07), transparent 40%);
-    color: var(--text);
-    font-family: 'IBM Plex Sans', sans-serif;
-    line-height: 1.5;
-    min-height: 100vh;
+      radial-gradient(circle at 10% 0%, rgba(227,163,53,.10), transparent 45%),
+      radial-gradient(circle at 92% 100%, rgba(75,139,141,.11), transparent 45%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");
+    background-attachment:fixed;
   }
+  :focus-visible{ outline:2px solid var(--amber); outline-offset:3px; }
+  .wrap{ max-width:940px; margin:0 auto; padding:56px 24px 80px; }
 
-  .wrap{ max-width: 920px; margin: 0 auto; padding: 48px 24px 80px; }
-
-  /* ---------- HERO ---------- */
-  header.hero{ display:flex; align-items:center; gap: 28px; margin-bottom: 40px; }
-
+  /* HERO */
+  header.hero{ display:flex; align-items:center; gap:36px; margin-bottom:48px; }
   .vinyl{
-    --size: 108px;
-    width: var(--size); height: var(--size);
-    flex: none;
-    border-radius: 50%;
-    background: repeating-radial-gradient(circle at center, #0c0b0e 0px, #0c0b0e 2px, #1a171d 2px, #1a171d 4px);
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.04), 0 12px 30px rgba(0,0,0,0.5);
-    display:flex; align-items:center; justify-content:center;
-    animation: spin 9s linear infinite;
+    --size:150px; width:var(--size); height:var(--size); flex:none; border-radius:50%; position:relative;
+    background:
+      conic-gradient(from 30deg, transparent 0 18%, rgba(255,255,255,.13) 25%, transparent 32% 68%, rgba(255,255,255,.10) 75%, transparent 82%),
+      repeating-radial-gradient(circle at center, #0c0b0e 0 2px, #1a171d 2px 4px);
+    box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 18px 40px rgba(0,0,0,.55), 0 0 60px rgba(227,163,53,.12);
+    display:flex; align-items:center; justify-content:center; animation:spin 9s linear infinite;
   }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+  @media (prefers-reduced-motion:reduce){ .vinyl{ animation:none; } }
+  .vinyl::after{ content:""; width:38%; height:38%; border-radius:50%; background:radial-gradient(circle at 35% 30%, #f3bd5a, var(--amber-dim) 72%); box-shadow:inset 0 0 0 2px rgba(0,0,0,.35); }
+  .vinyl::before{ content:""; position:absolute; width:7px; height:7px; background:var(--bg); border-radius:50%; z-index:2; }
+  .hero-text h1{ font-family:'Bebas Neue',sans-serif; font-weight:400; font-size:clamp(3rem,8vw,4.6rem); line-height:.95; letter-spacing:1.5px; margin:0 0 10px; }
+  .hero-text p{ margin:0; color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:.92rem; }
 
-  @media (prefers-reduced-motion: reduce){ .vinyl{ animation: none; } }
-  @keyframes spin{ from{ transform: rotate(0deg); } to{ transform: rotate(360deg); } }
-
-  .vinyl::after{
-    content:"";
-    width: 38%; height: 38%;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 30%, var(--amber), var(--amber-dim) 70%);
-    box-shadow: inset 0 0 0 2px rgba(0,0,0,0.35);
-    position:relative;
-  }
-  .vinyl::before{ content:""; position:absolute; width:6px; height:6px; background: var(--bg); border-radius:50%; z-index:2; }
-
-  .hero-text h1{ font-family: 'Bebas Neue', sans-serif; font-size: 2.9rem; letter-spacing: 0.5px; margin: 0 0 4px; color: var(--text); }
-  .hero-text p{ margin:0; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 0.92rem; }
-
-  /* ---------- TABS ---------- */
-  .tabs{ display:flex; gap:4px; margin-bottom: 32px; border-bottom:1px solid var(--line); }
+  /* TABS */
+  .tabs{ display:flex; gap:6px; margin-bottom:28px; border-bottom:1px solid var(--line); }
   .tab-btn{
-    background:none; border:none; color: var(--muted);
-    font-family:'IBM Plex Mono', monospace; font-size:0.78rem; letter-spacing:1.5px; text-transform:uppercase;
-    padding: 12px 18px; cursor:pointer; border-bottom:2px solid transparent;
-    transition: color .15s ease, border-color .15s ease;
+    display:flex; align-items:center; gap:10px; background:none; border:none; color:var(--muted); cursor:pointer;
+    font-family:'IBM Plex Mono',monospace; font-size:.78rem; letter-spacing:1.5px; text-transform:uppercase;
+    padding:14px 18px; border-bottom:2px solid transparent; margin-bottom:-1px; transition:color .15s, border-color .15s;
   }
-  .tab-btn:hover{ color: var(--text); }
-  .tab-btn.active{ color: var(--amber); border-color: var(--amber); }
+  .tab-btn:hover{ color:var(--text); }
+  .tab-btn.active{ color:var(--amber); border-color:var(--amber); }
+  .tab-btn .count{ font-size:.7rem; letter-spacing:0; padding:1px 8px; border-radius:20px; background:var(--surface-raised); color:var(--muted); }
+  .tab-btn.active .count{ background:rgba(227,163,53,.15); color:var(--amber); }
+  .tab-panel{ display:none; } .tab-panel.active{ display:block; }
 
-  .tab-panel{ display:none; }
-  .tab-panel.active{ display:block; }
+  /* SECCIONES */
+  section{ background:linear-gradient(180deg, var(--surface), #17141b); border:1px solid var(--line); border-radius:var(--radius); padding:30px 30px 34px; margin-bottom:28px; box-shadow:0 20px 40px -28px rgba(0,0,0,.8); }
+  section > h2{ font-family:'Bebas Neue',sans-serif; font-weight:400; font-size:1.7rem; letter-spacing:.8px; margin:0 0 4px; }
+  .section-sub{ color:var(--muted); font-size:.92rem; margin:0 0 24px; }
 
-  /* ---------- SECTION SHELLS ---------- */
-  section{ background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 28px 28px 32px; margin-bottom: 32px; }
-  section > h2{ font-family: 'Bebas Neue', sans-serif; font-size: 1.5rem; letter-spacing: 0.6px; margin: 0 0 4px; }
-  .eyebrow{ font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--teal); }
-  .section-sub{ color: var(--muted); font-size: 0.9rem; margin: 0 0 22px; }
-
-  /* ---------- FORM ---------- */
-  .add-form{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-  .field{ display:flex; flex-direction: column; gap: 6px; }
-  .field label{ font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
-  .field input{
-    background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
-    padding: 11px 12px; color: var(--text); font-size: 0.95rem; font-family: inherit;
-    transition: border-color .15s ease, box-shadow .15s ease;
-  }
-  .field input:focus{ outline: none; border-color: var(--amber); box-shadow: 0 0 0 3px rgba(227,163,53,0.18); }
-
+  /* FORMULARIO */
+  .add-form{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .field{ display:flex; flex-direction:column; gap:7px; }
+  .field label{ font-family:'IBM Plex Mono',monospace; font-size:.7rem; letter-spacing:1.2px; text-transform:uppercase; color:var(--muted); }
+  input{ background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:12px 14px; color:var(--text); font:inherit; font-size:.95rem; transition:border-color .15s, box-shadow .15s; }
+  input::placeholder{ color:#6f687a; }
+  input:hover{ border-color:#463e4f; }
+  input:focus{ outline:none; border-color:var(--amber); box-shadow:0 0 0 4px rgba(227,163,53,.15); }
   .add-form button{
-    grid-column: 1 / -1; justify-self: start;
-    background: var(--amber); color: #1b1408; border: none;
-    font-weight: 600; font-size: 0.95rem; padding: 12px 22px; border-radius: 6px;
-    cursor: pointer; transition: transform .12s ease, background .15s ease;
+    grid-column:1/-1; justify-self:start; background:linear-gradient(180deg,#efb54a,var(--amber)); color:#1b1408; border:none;
+    font-weight:600; font-size:.95rem; padding:13px 26px; border-radius:8px; cursor:pointer;
+    box-shadow:0 8px 20px -10px rgba(227,163,53,.7); transition:transform .12s, box-shadow .15s, filter .15s;
   }
-  .add-form button:hover{ background: #f0b64f; }
-  .add-form button:active{ transform: scale(0.98); }
+  .add-form button:hover{ filter:brightness(1.08); box-shadow:0 12px 24px -10px rgba(227,163,53,.8); }
+  .add-form button:active{ transform:scale(.98); }
+  .form-msg{ grid-column:1/-1; font-family:'IBM Plex Mono',monospace; font-size:.82rem; color:var(--danger); min-height:1em; margin:-6px 0 0; }
 
-  .form-msg{ grid-column: 1 / -1; font-family: 'IBM Plex Mono', monospace; font-size: 0.82rem; color: var(--danger); min-height: 1em; margin-top: -6px; }
-
-  /* ---------- FILTERS ---------- */
-  .filters{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+  /* FILTROS */
+  .filters{ display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:20px; }
   .filters input{
-    background: var(--bg); border: 1px solid var(--line); border-radius: 6px;
-    padding: 10px 12px; color: var(--text); font-family: 'IBM Plex Mono', monospace; font-size: 0.85rem;
+    font-family:'IBM Plex Mono',monospace; font-size:.85rem; padding:11px 14px 11px 38px;
+    background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236f687a' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 4 4'/%3E%3C/svg%3E") no-repeat 14px center;
   }
-  .filters input:focus{ outline: none; border-color: var(--teal); box-shadow: 0 0 0 3px rgba(75,139,141,0.18); }
-
-  .list-meta{
-    display:flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-    margin-bottom: 14px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem;
-  }
-  .list-meta .actions{ display:flex; gap: 14px; align-items:center; }
-
-  .link-btn{ background: none; border: none; color: var(--muted); text-decoration: underline; cursor: pointer; font-family: inherit; font-size: inherit; padding: 0; }
-  .link-btn:hover{ color: var(--danger); }
-
+  .filters input:focus{ border-color:var(--teal); box-shadow:0 0 0 4px rgba(75,139,141,.18); }
+  .list-meta{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px; color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:.78rem; }
+  .list-meta .actions{ display:flex; gap:16px; align-items:center; }
+  .link-btn{ background:none; border:none; color:var(--muted); text-decoration:underline; text-underline-offset:3px; cursor:pointer; font:inherit; padding:0; }
+  .link-btn:hover{ color:var(--text); }
   .btn-export{
-    background: none; border: 1px solid var(--teal); color: var(--teal);
-    font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase;
-    padding: 7px 14px; border-radius: 6px; cursor: pointer; transition: background .15s ease, color .15s ease;
-    display:inline-flex; align-items:center; gap:6px;
+    display:inline-flex; align-items:center; gap:8px; background:none; border:1px solid var(--teal); color:var(--teal); cursor:pointer;
+    font-family:'IBM Plex Mono',monospace; font-size:.72rem; letter-spacing:1px; text-transform:uppercase; padding:8px 14px; border-radius:8px; transition:background .15s, color .15s;
   }
-  .btn-export:hover{ background: var(--teal); color: #0e1a1a; }
-  .btn-export:disabled{ opacity: 0.4; cursor: not-allowed; }
-  .btn-export:disabled:hover{ background:none; color: var(--teal); }
+  .btn-export:hover{ background:var(--teal); color:#0e1a1a; }
+  .btn-export:disabled{ opacity:.4; cursor:not-allowed; }
+  .btn-export:disabled:hover{ background:none; color:var(--teal); }
 
-  /* ---------- RECORD LIST ---------- */
-  .record-list{ display: flex; flex-direction: column; gap: 10px; }
-
-  .record{ display:flex; align-items:center; gap: 16px; background: var(--surface-raised); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
-
-  .label-disc{
-    --lsize: 46px; width: var(--lsize); height: var(--lsize); border-radius: 50%; flex: none;
-    background: repeating-radial-gradient(circle at center, #0c0b0e 0px, #0c0b0e 1.5px, #1a171d 1.5px, #1a171d 3px);
-    display:flex; align-items:center; justify-content:center; box-shadow: 0 0 0 1px rgba(255,255,255,0.04);
+  /* FICHAS */
+  .record-list{ display:flex; flex-direction:column; gap:10px; }
+  .record{
+    --g:var(--amber); position:relative; display:flex; align-items:center; gap:16px; overflow:hidden;
+    background:var(--surface-raised); border:1px solid var(--line); border-radius:12px; padding:13px 16px 13px 20px;
+    transition:transform .18s, border-color .18s, background .18s;
   }
-  .label-disc span{ width: 44%; height: 44%; border-radius: 50%; display:flex; align-items:center; justify-content:center; font-family: 'Bebas Neue', sans-serif; font-size: 0.8rem; color: #1b1408; }
-
-  .record-info{ flex: 1; min-width:0; }
-  .record-info .title{ font-weight: 600; font-size: 1rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .record-info .artist{ color: var(--muted); font-size: 0.88rem; }
-
+  .record::before{ content:""; position:absolute; inset:0 auto 0 0; width:4px; background:var(--g); opacity:.85; }
+  .record:hover{ transform:translateY(-2px); border-color:color-mix(in srgb, var(--g) 55%, var(--line)); background:#272230; }
+  .thumb{
+    position:relative; width:66px; height:66px; flex:none; border-radius:50%;
+    background:repeating-radial-gradient(circle at center,#0c0b0e 0 1.5px,#1a171d 1.5px 3px);
+    box-shadow:0 0 0 1px rgba(255,255,255,.06), 0 8px 18px -6px rgba(0,0,0,.7);
+  }
+  .thumb::before{ content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 30deg, transparent 0 18%, rgba(255,255,255,.12) 25%, transparent 32% 68%, rgba(255,255,255,.09) 75%, transparent 82%); z-index:2; pointer-events:none; }
+  .thumb::after{ content:""; position:absolute; top:50%; left:50%; width:7px; height:7px; margin:-3.5px 0 0 -3.5px; border-radius:50%; background:var(--surface-raised); box-shadow:0 0 0 1px rgba(0,0,0,.5); z-index:3; }
+  .thumb .ltr, .thumb img{ position:absolute; inset:14%; width:72%; height:72%; border-radius:50%; }
+  .thumb .ltr{ display:grid; place-items:center; font-family:'Bebas Neue',sans-serif; font-size:1.5rem; line-height:1; color:#150f06; background:var(--g); }
+  .thumb img{ object-fit:cover; box-shadow:0 0 0 2px rgba(0,0,0,.45); }
+  .record:hover .thumb{ animation:spin 3s linear infinite; }
+  @media (prefers-reduced-motion:reduce){ .record:hover .thumb{ animation:none; } }
+  .record-info{ flex:1; min-width:0; }
+  .record-info .title{ font-weight:600; font-size:1.02rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .record-info .artist{ color:var(--muted); font-size:.88rem; }
   .genre-tag{
-    font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 0.5px; text-transform: uppercase;
-    color: var(--teal); border: 1px solid var(--teal); border-radius: 20px; padding: 3px 10px; flex: none; white-space: nowrap;
+    font-family:'IBM Plex Mono',monospace; font-size:.68rem; letter-spacing:.6px; text-transform:uppercase; flex:none; white-space:nowrap;
+    color:var(--g); background:color-mix(in srgb, var(--g) 12%, transparent); border:1px solid color-mix(in srgb, var(--g) 45%, transparent); border-radius:20px; padding:4px 11px;
   }
-
   .buy-btn{
-    background: none; border: 1px solid var(--amber); color: var(--amber);
-    font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; letter-spacing: 1px; text-transform: uppercase;
-    padding: 7px 12px; border-radius: 6px; cursor: pointer; flex: none; white-space: nowrap;
-    transition: background .15s ease, color .15s ease;
+    display:inline-flex; align-items:center; gap:6px; flex:none; white-space:nowrap; background:none; color:var(--amber); border:1px solid var(--amber); cursor:pointer;
+    font-family:'IBM Plex Mono',monospace; font-size:.72rem; letter-spacing:1px; text-transform:uppercase; padding:8px 12px; border-radius:8px; transition:background .15s, color .15s;
   }
-  .buy-btn:hover{ background: var(--amber); color: #1b1408; }
+  .buy-btn:hover{ background:var(--amber); color:#1b1408; }
+  .delete-btn{ display:grid; place-items:center; width:32px; height:32px; flex:none; background:none; border:none; color:var(--muted); cursor:pointer; border-radius:8px; transition:color .15s, background .15s; }
+  .delete-btn:hover{ color:var(--danger); background:rgba(212,104,90,.12); }
 
-  .delete-btn{
-    background: none; border: none; color: var(--muted); cursor: pointer; font-size: 1.1rem; line-height: 1;
-    padding: 6px; flex: none; border-radius: 6px; transition: color .15s ease, background .15s ease;
-  }
-  .delete-btn:hover{ color: var(--danger); background: rgba(193,89,74,0.1); }
+  .rec-actions{ display:flex; gap:4px; flex:none; }
+  .cover-btn{ display:grid; place-items:center; width:32px; height:32px; background:none; color:var(--amber); cursor:pointer; border-radius:8px; border:1px dashed color-mix(in srgb, var(--amber) 55%, transparent); }
+  .cover-btn:hover{ background:rgba(227,163,53,.12); }
 
-  .empty-state{ text-align:center; padding: 40px 20px; color: var(--muted); }
-  .empty-state .big{ font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; color: var(--text); display:block; margin-bottom: 6px; }
+  dialog{ background:var(--surface-raised); color:var(--text); border:1px solid var(--line); border-radius:14px; padding:26px; width:calc(100% - 32px); max-width:380px; box-shadow:0 30px 60px rgba(0,0,0,.6); }
+  dialog::backdrop{ background:rgba(8,6,10,.72); backdrop-filter:blur(3px); }
+  dialog h3{ font-family:'Bebas Neue',sans-serif; font-weight:400; font-size:1.7rem; letter-spacing:.8px; margin:0 0 6px; }
+  dialog p{ margin:0 0 22px; color:var(--muted); overflow-wrap:anywhere; }
+  .dlg-actions{ display:flex; gap:10px; justify-content:flex-end; }
+  .dlg-actions button{ font:600 .92rem 'IBM Plex Sans',sans-serif; padding:11px 20px; border-radius:8px; cursor:pointer; border:1px solid var(--line); background:none; color:var(--text); }
+  .dlg-actions button:hover{ background:var(--surface); }
+  .dlg-actions .dlg-ok{ background:var(--danger); border-color:var(--danger); color:#1b0a07; }
+  .dlg-actions .dlg-ok:hover{ filter:brightness(1.1); background:var(--danger); }
 
-  #db-status.error{ color: var(--danger); }
-  footer{ text-align:center; color: var(--muted); font-family: 'IBM Plex Mono', monospace; font-size: 0.75rem; margin-top: 8px; }
+  .cover-btn.has{ border-color:transparent; color:var(--muted); }
+  .cover-btn.has:hover{ color:var(--amber); }
+  .dlg-pick{ width:100%; display:flex; justify-content:center; align-items:center; gap:8px; font:600 .92rem 'IBM Plex Sans',sans-serif; padding:13px; border-radius:8px; cursor:pointer; background:var(--amber); color:#1b1408; border:none; }
+  .dlg-pick:hover{ filter:brightness(1.08); }
+  .dlg-or{ text-align:center; color:var(--muted); font:.75rem 'IBM Plex Mono',monospace; margin:16px 0 10px; }
+  #cover-url{ width:100%; margin-bottom:20px; }
+  .dlg-actions .dlg-save{ background:var(--teal); border-color:var(--teal); color:#0e1a1a; }
+  .dlg-actions .dlg-save:hover{ background:var(--teal); filter:brightness(1.1); }
 
-  @media (max-width: 640px){
-    .wrap{ padding: 28px 14px 56px; }
-    section{ padding: 20px 16px 22px; margin-bottom: 20px; }
+  .empty-state{ text-align:center; padding:44px 20px; color:var(--muted); border:1px dashed var(--line); border-radius:12px; }
+  .empty-state .big{ font-family:'Bebas Neue',sans-serif; font-size:1.5rem; letter-spacing:.6px; color:var(--text); display:block; margin-bottom:4px; }
 
-    header.hero{ flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 28px; }
-    .vinyl{ --size: 84px; }
-    .hero-text h1{ font-size: 2.2rem; }
-    .hero-text p{ font-size: 0.82rem; }
+  footer{ display:flex; justify-content:center; margin-top:8px; color:var(--muted); font-family:'IBM Plex Mono',monospace; font-size:.75rem; }
+  #db-status::before{ content:""; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--muted); margin-right:9px; }
+  #db-status.ok::before{ background:#5fbf8a; box-shadow:0 0 8px #5fbf8a; }
+  #db-status.error::before{ background:var(--danger); } #db-status.error{ color:var(--danger); }
 
-    .tabs{ margin-bottom: 22px; }
-    .tab-btn{ flex: 1; padding: 12px 6px; font-size: 0.7rem; letter-spacing: 0.8px; text-align: center; }
+  .toast{ position:fixed; left:50%; bottom:26px; transform:translate(-50%,16px); background:var(--text); color:#1b1408; padding:10px 18px; border-radius:30px; font-size:.9rem; font-weight:500; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; z-index:10; }
+  .toast.show{ opacity:1; transform:translate(-50%,0); }
+  @media (prefers-reduced-motion:reduce){ .toast, .record{ transition:none; } }
 
-    .add-form, .filters{ grid-template-columns: 1fr; }
-    .field input, .filters input{ font-size: 16px; } /* evita el zoom automático en iOS */
-    .add-form button{ justify-self: stretch; width: 100%; }
-
-    .list-meta{ flex-direction: column; align-items: stretch; gap: 10px; }
-    .list-meta .actions{ justify-content: space-between; flex-wrap: wrap; }
-
-    /* Ficha de disco: título/artista arriba, estilo y botón debajo */
-    .record{
-      display: grid;
-      grid-template-columns: 46px minmax(0, 1fr) auto;
-      grid-template-areas:
-        "disc info del"
-        ".    tag  buy";
-      column-gap: 12px; row-gap: 10px; align-items: center;
-      padding: 12px;
-    }
-    .label-disc{ grid-area: disc; }
-    .record-info{ grid-area: info; }
-    .record-info .title{ white-space: normal; overflow-wrap: anywhere; }
-    .record-info .artist{ overflow-wrap: anywhere; }
-    .delete-btn{ grid-area: del; align-self: start; padding: 8px 10px; }
-    .genre-tag{ grid-area: tag; justify-self: start; margin-left: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-    .buy-btn{ grid-area: buy; justify-self: end; padding: 9px 12px; }
+  @media (max-width:640px){
+    .wrap{ padding:28px 14px 56px; }
+    section{ padding:22px 16px 24px; margin-bottom:20px; }
+    header.hero{ flex-direction:column; align-items:flex-start; gap:18px; margin-bottom:30px; }
+    .vinyl{ --size:100px; }
+    .tabs{ margin-bottom:22px; }
+    .tab-btn{ flex:1; justify-content:center; padding:12px 6px; font-size:.68rem; letter-spacing:.8px; gap:6px; }
+    .add-form,.filters{ grid-template-columns:1fr; }
+    input{ font-size:16px; }
+    .add-form button{ justify-self:stretch; width:100%; }
+    .list-meta{ flex-direction:column; align-items:stretch; }
+    .list-meta .actions{ justify-content:space-between; flex-wrap:wrap; }
+    .record{ display:grid; grid-template-columns:66px minmax(0,1fr) auto; grid-template-areas:"disc info del" ". tag buy"; column-gap:12px; row-gap:10px; padding:13px 12px 13px 16px; }
+    .thumb{ grid-area:disc; } .record-info{ grid-area:info; }
+    .record-info .title{ white-space:normal; overflow-wrap:anywhere; } .record-info .artist{ overflow-wrap:anywhere; }
+    .rec-actions{ grid-area:del; align-self:start; }
+    .genre-tag{ grid-area:tag; justify-self:start; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+    .buy-btn{ grid-area:buy; justify-self:end; padding:9px 12px; }
   }
 </style>
 </head>
@@ -232,15 +202,14 @@
   </header>
 
   <div class="tabs" role="tablist">
-    <button class="tab-btn active" id="tab-btn-collection" role="tab" aria-selected="true" aria-controls="panel-collection">Mi colección</button>
-    <button class="tab-btn" id="tab-btn-wishlist" role="tab" aria-selected="false" aria-controls="panel-wishlist">Discos deseados</button>
+    <button class="tab-btn active" id="tab-btn-collection" role="tab" aria-selected="true" aria-controls="panel-collection">Mi colección <span class="count" id="tab-count-collection">0</span></button>
+    <button class="tab-btn" id="tab-btn-wishlist" role="tab" aria-selected="false" aria-controls="panel-wishlist">Discos deseados <span class="count" id="tab-count-wishlist">0</span></button>
   </div>
 
   <!-- ===================== PANEL: COLECCIÓN ===================== -->
   <div class="tab-panel active" id="panel-collection" role="tabpanel">
 
     <section aria-labelledby="add-heading-collection">
-      <span class="eyebrow">Añadir</span>
       <h2 id="add-heading-collection">Nuevo CD</h2>
       <p class="section-sub">Rellena la ficha y se guardará en la nube (Firebase).</p>
 
@@ -264,7 +233,6 @@
     </section>
 
     <section aria-labelledby="list-heading-collection">
-      <span class="eyebrow">Colección</span>
       <h2 id="list-heading-collection">Tus CDs</h2>
       <p class="section-sub">Filtra por título, artista o estilo. Los filtros se combinan entre sí.</p>
 
@@ -277,7 +245,7 @@
       <div class="list-meta">
         <span id="count-collection">0 CDs</span>
         <div class="actions">
-          <button type="button" class="btn-export" id="export-collection">⇩ Exportar a PDF</button>
+          <button type="button" class="btn-export" id="export-collection"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3-3 3 3 3-3M2 14h12"/></svg>Exportar PDF</button>
           <button type="button" class="link-btn" id="clear-filters-collection">Quitar filtros</button>
         </div>
       </div>
@@ -290,7 +258,6 @@
   <div class="tab-panel" id="panel-wishlist" role="tabpanel">
 
     <section aria-labelledby="add-heading-wishlist">
-      <span class="eyebrow">Añadir</span>
       <h2 id="add-heading-wishlist">Nuevo CD deseado</h2>
       <p class="section-sub">Apunta aquí los CDs que te gustaría conseguir.</p>
 
@@ -314,7 +281,6 @@
     </section>
 
     <section aria-labelledby="list-heading-wishlist">
-      <span class="eyebrow">Deseados</span>
       <h2 id="list-heading-wishlist">Discos que quieres conseguir</h2>
       <p class="section-sub">Filtra por título, artista o estilo. Los filtros se combinan entre sí.</p>
 
@@ -327,7 +293,7 @@
       <div class="list-meta">
         <span id="count-wishlist">0 CDs</span>
         <div class="actions">
-          <button type="button" class="btn-export" id="export-wishlist">⇩ Exportar a PDF</button>
+          <button type="button" class="btn-export" id="export-wishlist"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3-3 3 3 3-3M2 14h12"/></svg>Exportar PDF</button>
           <button type="button" class="link-btn" id="clear-filters-wishlist">Quitar filtros</button>
         </div>
       </div>
@@ -338,6 +304,31 @@
 
   <footer><span id="db-status">Conectando con Firebase…</span></footer>
 </div>
+<input type="file" id="cover-file" accept="image/*" hidden>
+<dialog id="cover-dlg" aria-labelledby="cover-title">
+  <form method="dialog">
+    <h3 id="cover-title">Portada del disco</h3>
+    <p id="cover-text"></p>
+    <button type="button" class="dlg-pick" id="cover-pick"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><circle cx="5.5" cy="6.5" r="1.2"/><path d="m2 12 4-4 3 3 2-2 3 3"/></svg>Elegir foto de la galería</button>
+    <div class="dlg-or">o pega la dirección de una imagen</div>
+    <input type="url" id="cover-url" placeholder="https://…" autocomplete="off">
+    <div class="dlg-actions">
+      <button value="cancel">Cancelar</button>
+      <button type="button" class="dlg-save" id="cover-save">Guardar</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="confirm-dlg" aria-labelledby="confirm-title">
+  <form method="dialog">
+    <h3 id="confirm-title">¿Eliminar este CD?</h3>
+    <p id="confirm-text"></p>
+    <div class="dlg-actions">
+      <button value="cancel" autofocus>Cancelar</button>
+      <button value="ok" class="dlg-ok">Eliminar</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
@@ -360,9 +351,78 @@ const firebaseConfig = {
 };
 
 const statusEl = document.getElementById('db-status');
-function setStatus(msg, isError){
+function setStatus(msg, isError, ok){
   statusEl.textContent = msg;
   statusEl.classList.toggle('error', !!isError);
+  statusEl.classList.toggle('ok', !!ok);
+}
+const dlg = document.getElementById('confirm-dlg');
+const dlgText = document.getElementById('confirm-text');
+function confirmDelete(rec){
+  return new Promise(resolve => {
+    dlgText.textContent = rec.title + ' · ' + rec.artist;
+    dlg.returnValue = '';
+    dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true });
+    dlg.showModal();
+  });
+}
+const coverDlg = document.getElementById('cover-dlg');
+const coverText = document.getElementById('cover-text');
+const coverUrl = document.getElementById('cover-url');
+const coverFile = document.getElementById('cover-file');
+const coverPick = document.getElementById('cover-pick');
+const coverSave = document.getElementById('cover-save');
+
+// Reduce la foto a un cuadrado de 360px (JPEG) para guardarla en la base de datos
+function resizeImage(file, max = 360){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const objUrl = URL.createObjectURL(file);
+    img.onload = () => {
+      const side = Math.min(img.width, img.height);
+      const size = Math.min(max, side);
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      c.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+      URL.revokeObjectURL(objUrl);
+      resolve(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(objUrl); reject(new Error('imagen no válida')); };
+    img.src = objUrl;
+  });
+}
+
+function askCover(rec){
+  return new Promise(resolve => {
+    coverText.textContent = rec.title + ' · ' + rec.artist;
+    coverUrl.value = '';
+    let result = null;
+    const done = v => { result = v; coverDlg.close(); };
+    coverPick.onclick = () => coverFile.click();
+    coverFile.onchange = async () => {
+      const f = coverFile.files[0];
+      coverFile.value = '';
+      if(!f) return;
+      try{ done(await resizeImage(f)); }catch(e){ toast('No se pudo leer esa imagen'); }
+    };
+    coverSave.onclick = () => {
+      const u = coverUrl.value.trim();
+      if(!/^https?:\/\//i.test(u)){ toast('La dirección debe empezar por http o https'); return; }
+      done(u);
+    };
+    coverUrl.onkeydown = e => { if(e.key === 'Enter'){ e.preventDefault(); coverSave.click(); } };
+    coverDlg.addEventListener('close', () => resolve(result), { once: true });
+    coverDlg.showModal();
+  });
+}
+
+const toastEl = document.getElementById('toast');
+let toastTimer;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
 }
 
 const configured = !firebaseConfig.apiKey.startsWith('TU_');
@@ -403,6 +463,39 @@ if(!configured){
     let hash = 0;
     for(let i=0; i<genre.length; i++){ hash = genre.charCodeAt(i) + ((hash << 5) - hash); }
     return palette[Math.abs(hash) % palette.length];
+  }
+
+  // ---------- PORTADAS (búsqueda automática en iTunes, sin clave) ----------
+  const norm = t => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\(.*?\)|\[.*?\]/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+  async function findCover(artist, title){
+    const res = await fetch('https://itunes.apple.com/search?media=music&entity=album&limit=8&term=' + encodeURIComponent(artist + ' ' + title));
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const t = norm(title), a = norm(artist);
+    const hit = data.results.find(x => {
+      const ct = norm(x.collectionName || ''), ca = norm(x.artistName || '');
+      return ct && ca && (ct.includes(t) || t.includes(ct)) && (ca.includes(a) || a.includes(ca));
+    });
+    return hit ? hit.artworkUrl100.replace('100x100bb', '600x600bb') : '';
+  }
+  const coverQueue = []; const queued = new Set(); let queueRunning = false;
+  function queueCover(path, rec){
+    if(queued.has(path)) return;
+    queued.add(path); coverQueue.push({ path, rec });
+    if(!queueRunning) runCoverQueue();
+  }
+  async function runCoverQueue(){
+    queueRunning = true;
+    while(coverQueue.length){
+      const { path, rec } = coverQueue.shift();
+      try{
+        const cover = await findCover(rec.artist, rec.title);
+        await update(ref(db, path), cover ? { cover } : { coverTried: true });
+      }catch(e){ console.warn('Portada no consultada:', e); }
+      queued.delete(path);
+      await new Promise(r => setTimeout(r, 3200)); // iTunes limita ~20 consultas/min
+    }
+    queueRunning = false;
   }
 
   function uid(){ return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
@@ -490,6 +583,8 @@ if(!configured){
         ? `1 ${unitLabel.singular}`
         : `${records.length} ${unitLabel.plural}` + (filtered.length !== records.length ? ` · ${filtered.length} visibles` : '');
 
+      const noCover = records.filter(r => r.tried && !r.cover).length;
+      if(noCover) countLabel.textContent += ` · ${noCover} sin portada`;
       exportBtn.disabled = records.length === 0;
 
       if(records.length === 0){
@@ -517,15 +612,18 @@ if(!configured){
           const initial = r.title.trim().charAt(0).toUpperCase() || '?';
           const color = colorForGenre(r.genre || 'sin estilo');
           return `
-          <div class="record" data-id="${r.id}">
-            <div class="label-disc"><span style="background:${color}">${escapeHtml(initial)}</span></div>
+          <div class="record" data-id="${r.id}" style="--g:${color}">
+            <div class="thumb"><span class="ltr">${escapeHtml(initial)}</span>${r.cover ? `<img src="${escapeHtml(r.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</div>
             <div class="record-info">
               <div class="title">${escapeHtml(r.title)}</div>
               <div class="artist">${escapeHtml(r.artist)}</div>
             </div>
             ${r.genre ? `<span class="genre-tag">${escapeHtml(r.genre)}</span>` : ''}
-            ${moveTo ? `<button class="buy-btn" data-id="${r.id}" title="Pasar a Mi colección" aria-label="Marcar ${escapeHtml(r.title)} como comprado">✓ Comprado</button>` : ''}
-            <button class="delete-btn" data-id="${r.id}" title="Eliminar" aria-label="Eliminar ${escapeHtml(r.title)}">✕</button>
+            ${moveTo ? `<button class="buy-btn" data-id="${r.id}" title="Pasar a Mi colección" aria-label="Marcar ${escapeHtml(r.title)} como comprado"><svg width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7.5 3 3 7-7"/></svg>Comprado</button>` : ''}
+            <div class="rec-actions">
+              <button class="cover-btn${r.cover ? ' has' : ''}" data-id="${r.id}" title="${r.cover ? 'Cambiar portada' : 'Añadir portada'}" aria-label="${r.cover ? 'Cambiar' : 'Añadir'} portada de ${escapeHtml(r.title)}"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><circle cx="5.5" cy="6.5" r="1.2"/><path d="m2 12 4-4 3 3 2-2 3 3"/></svg></button>
+            <button class="delete-btn" data-id="${r.id}" title="Eliminar" aria-label="Eliminar ${escapeHtml(r.title)}"><svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m2 2 8 8M10 2l-8 8"/></svg></button>
+            </div>
           </div>`;
         }).join('');
     }
@@ -546,28 +644,46 @@ if(!configured){
 
       set(ref(db, collectionName + '/' + uid()), { title, artist, genre, createdAt: serverTimestamp() })
         .catch(showError);
+      toast(unitLabel.added);
       form.reset();
       fTitle.focus();
     });
 
-    listEl.addEventListener('click', function(e){
+    listEl.addEventListener('click', async function(e){
       const buyBtn = e.target.closest('.buy-btn');
       if(!db) return;
+      const coverBtn = e.target.closest('.cover-btn');
+      if(coverBtn){
+        const rec = records.find(r => r.id === coverBtn.dataset.id);
+        if(!rec) return;
+        const picked = await askCover(rec);
+        if(!picked) return;
+        update(ref(db, collectionName + '/' + rec.id), { cover: picked, coverTried: null }).catch(showError);
+        toast('Portada guardada');
+        return;
+      }
       if(buyBtn && moveTo){
         const rec = records.find(r => r.id === buyBtn.dataset.id);
         if(!rec) return;
         update(ref(db), {
           [moveTo + '/' + uid()]: {
-            title: rec.title, artist: rec.artist, genre: rec.genre || '', createdAt: serverTimestamp()
+            title: rec.title, artist: rec.artist, genre: rec.genre || '', createdAt: serverTimestamp(),
+            ...(rec.cover ? { cover: rec.cover } : {}), ...(rec.tried ? { coverTried: true } : {})
           },
           [collectionName + '/' + rec.id]: null
         }).catch(showError);
+        toast('Movido a Mi colección');
         return;
       }
       const btn = e.target.closest('.delete-btn');
       if(!btn) return;
+      const target = records.find(r => r.id === btn.dataset.id);
+      if(!target || !(await confirmDelete(target))) return;
       remove(ref(db, collectionName + '/' + btn.dataset.id)).catch(showError);
+      toast('Eliminado');
     });
+
+    listEl.addEventListener('error', e => { if(e.target.tagName === 'IMG') e.target.remove(); }, true);
 
     [filterTitle, filterArtist, filterGenre].forEach(input => input.addEventListener('input', render));
 
@@ -590,14 +706,17 @@ if(!configured){
       onValue(ref(db, collectionName), snap => {
         const val = snap.val() || {};
         records = Object.entries(val).map(([id, x]) => (
-          { id, title: x.title || '', artist: x.artist || '', genre: x.genre || '' }
+          { id, title: x.title || '', artist: x.artist || '', genre: x.genre || '', cover: x.cover || '', tried: !!x.coverTried }
         ));
         const first = !loaded;
         loaded = true;
         updateGenreSuggestions();
         render();
-        setStatus('Guardado en la nube · Firebase Realtime Database');
+        const tc = document.getElementById('tab-count-' + (collectionName === 'cds' ? 'collection' : 'wishlist'));
+        if(tc) tc.textContent = records.length;
+        setStatus('Guardado en la nube · Firebase Realtime Database', false, true);
         if(first) migrateLocal();
+        records.forEach(r => { if(!r.cover && !r.tried) queueCover(collectionName + '/' + r.id, r); });
       }, showError);
     }
   }
@@ -649,6 +768,7 @@ if(!configured){
     unitLabel: {
       singular: 'CD',
       plural: 'CDs',
+      added: 'Añadido a la colección',
       emptyTitle: 'Tu colección está vacía todavía',
       emptyHint: 'Añade tu primer CD en el formulario de arriba.'
     },
@@ -674,6 +794,7 @@ if(!configured){
     unitLabel: {
       singular: 'CD deseado',
       plural: 'CDs deseados',
+      added: 'Añadido a deseados',
       emptyTitle: 'Aún no has añadido ningún CD deseado',
       emptyHint: 'Apunta aquí los CDs que te gustaría conseguir.'
     },
