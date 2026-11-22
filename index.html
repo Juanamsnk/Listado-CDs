@@ -478,6 +478,22 @@ if(!configured){
     });
     return hit ? hit.artworkUrl100.replace('100x100bb', '600x600bb') : '';
   }
+  // Plan B: MusicBrainz + Cover Art Archive (cubre muchos discos que iTunes no tiene)
+  async function findCoverMB(artist, title){
+    const q = 'releasegroup:"' + title.replace(/"/g, '') + '" AND artist:"' + artist.replace(/"/g, '') + '"';
+    const res = await fetch('https://musicbrainz.org/ws/2/release-group?fmt=json&limit=5&query=' + encodeURIComponent(q));
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const t = norm(title);
+    for(const g of (data['release-groups'] || [])){
+      const gt = norm(g.title || '');
+      if(!gt || !(gt.includes(t) || t.includes(gt))) continue;
+      const url = 'https://coverartarchive.org/release-group/' + g.id + '/front-500';
+      const ok = await new Promise(r => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = url; });
+      if(ok) return url;
+    }
+    return '';
+  }
   const coverQueue = []; const queued = new Set(); let queueRunning = false;
   function queueCover(path, rec){
     if(queued.has(path)) return;
@@ -489,7 +505,8 @@ if(!configured){
     while(coverQueue.length){
       const { path, rec } = coverQueue.shift();
       try{
-        const cover = await findCover(rec.artist, rec.title);
+        let cover = await findCover(rec.artist, rec.title);
+        if(!cover) cover = await findCoverMB(rec.artist, rec.title);
         await update(ref(db, path), cover ? { cover } : { coverTried: true });
       }catch(e){ console.warn('Portada no consultada:', e); }
       queued.delete(path);
