@@ -95,6 +95,15 @@
     font-family:'IBM Plex Mono',monospace; font-size:.72rem; letter-spacing:1px; text-transform:uppercase; padding:8px 14px; border-radius:8px; transition:background .15s, color .15s;
   }
   .btn-export:hover{ background:var(--teal); color:#0e1a1a; }
+  .btn-random{
+    display:inline-flex; align-items:center; gap:8px; background:none; border:1px solid var(--amber); color:var(--amber); cursor:pointer;
+    font-family:'IBM Plex Mono',monospace; font-size:.72rem; letter-spacing:1px; text-transform:uppercase; padding:8px 14px; border-radius:8px; transition:background .15s, color .15s;
+  }
+  .btn-random:hover{ background:var(--amber); color:#1b1408; }
+  .record.picked{ border-color:var(--g); animation:pick 1.1s ease-in-out 3; }
+  .record.picked .thumb{ animation:spin 1s linear 3; }
+  @keyframes pick{ 0%,100%{ box-shadow:0 0 0 0 transparent; } 50%{ box-shadow:0 0 0 5px color-mix(in srgb, var(--g) 45%, transparent), 0 0 30px color-mix(in srgb, var(--g) 35%, transparent); } }
+  @media (prefers-reduced-motion:reduce){ .record.picked, .record.picked .thumb{ animation:none; } }
   .btn-export:disabled{ opacity:.4; cursor:not-allowed; }
   .btn-export:disabled:hover{ background:none; color:var(--teal); }
 
@@ -245,6 +254,7 @@
       <div class="list-meta">
         <span id="count-collection">0 CDs</span>
         <div class="actions">
+          <button type="button" class="btn-random" id="random-collection"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="3"/><circle cx="5.5" cy="5.5" r=".6"/><circle cx="10.5" cy="10.5" r=".6"/><circle cx="8" cy="8" r=".6"/><circle cx="10.5" cy="5.5" r=".6"/><circle cx="5.5" cy="10.5" r=".6"/></svg>Disco aleatorio</button>
           <button type="button" class="btn-export" id="export-collection"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3-3 3 3 3-3M2 14h12"/></svg>Exportar PDF</button>
           <button type="button" class="link-btn" id="clear-filters-collection">Quitar filtros</button>
         </div>
@@ -293,6 +303,7 @@
       <div class="list-meta">
         <span id="count-wishlist">0 CDs</span>
         <div class="actions">
+          <button type="button" class="btn-random" id="random-wishlist"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="3"/><circle cx="5.5" cy="5.5" r=".6"/><circle cx="10.5" cy="10.5" r=".6"/><circle cx="8" cy="8" r=".6"/><circle cx="10.5" cy="5.5" r=".6"/><circle cx="5.5" cy="10.5" r=".6"/></svg>Disco aleatorio</button>
           <button type="button" class="btn-export" id="export-wishlist"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8m-3-3 3 3 3-3M2 14h12"/></svg>Exportar PDF</button>
           <button type="button" class="link-btn" id="clear-filters-wishlist">Quitar filtros</button>
         </div>
@@ -709,6 +720,29 @@ if(!configured){
       filterArtist.value = '';
       filterGenre.value = '';
       render();
+    });
+
+    const randomBtn = document.getElementById('random-' + (collectionName === 'cds' ? 'collection' : 'wishlist'));
+    let lastRandomId = null;
+    randomBtn.addEventListener('click', function(){
+      if(!records.length){ toast('Todavía no hay discos aquí'); return; }
+      let rec;
+      do { rec = records[Math.floor(Math.random() * records.length)]; }
+      while(records.length > 1 && rec.id === lastRandomId);
+      lastRandomId = rec.id;
+      // si los filtros lo ocultan, los quitamos para poder llegar a él
+      if(!getFiltered().includes(rec)){
+        filterTitle.value = ''; filterArtist.value = ''; filterGenre.value = '';
+        render();
+      }
+      const el = listEl.querySelector('.record[data-id="' + rec.id + '"]');
+      if(!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.classList.remove('picked');
+      void el.offsetWidth;
+      el.classList.add('picked');
+      setTimeout(() => el.classList.remove('picked'), 3500);
+      toast('🎲 ' + rec.title + ' · ' + rec.artist);
     });
 
     exportBtn.addEventListener('click', function(){
